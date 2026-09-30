@@ -596,7 +596,7 @@ s1 = s1.substring(2, 4); // In Python: s1[2:4]
 
 // Stripping
 s1 = "   Here is my string  .   ";
-s1 = s1.trim();  // In Python: s1.strip()
+s1 = s1.trim();  // In Python: s1.strip()  --> 앞뒤 공백제거
 ```
 
 There are many more useful methods, including `length`, `startsWith`, and `indexOf`.
