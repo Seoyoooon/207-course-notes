@@ -1,4 +1,6 @@
 import java.awt.FlowLayout;
+import java.awt.GridLayout;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -32,13 +34,23 @@ public class RegistrationForm {
    * @return the form's root panel
    */
   public static JPanel buildForm() {
-    JPanel panel = new JPanel(new FlowLayout());
-    panel.add(new JLabel("First name:"));
-    panel.add(new JTextField(12));
-    panel.add(new JLabel("Last name:"));
-    panel.add(new JTextField(12));
-    panel.add(new JButton("Submit"));
-    panel.add(new JButton("Cancel"));
+    // Top: label + text field pairs, stacked in a 2-row grid.
+    JPanel fields = new JPanel(new GridLayout(2, 2, 5, 5));
+    fields.add(new JLabel("First name:"));
+    fields.add(new JTextField(12));
+    fields.add(new JLabel("Last name:"));
+    fields.add(new JTextField(12));
+
+    // Bottom: the two buttons centred in one row.
+    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER));
+    buttons.add(new JButton("Submit"));
+    buttons.add(new JButton("Cancel"));
+
+    // Root: stack the two sub-panels vertically.
+    JPanel panel = new JPanel();
+    panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+    panel.add(fields);
+    panel.add(buttons);
     return panel;
   }
 
