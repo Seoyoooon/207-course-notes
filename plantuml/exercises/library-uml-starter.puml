@@ -27,19 +27,83 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+' --- Items ---------------------------------------------------------------
+' Only borrowable items support borrow/hold, so that behaviour lives in an
+' interface that ReferenceItem simply does not realize.
+interface Borrowable {
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + isOnLoan() : boolean
+  + getLoanPeriodDays() : int
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+' Books and DVDs differ only in their loan period, so the period is a FIELD
+' here; Book and DVD just pass 21 or 7 to this constructor.
+abstract class BorrowableItem {
+  - loanPeriodDays : int
+  - borrower : Member
+  - dueDate : LocalDate
+  - holds : Queue<Hold>
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + isOnLoan() : boolean
+  + getLoanPeriodDays() : int
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class Book
+class DVD
+class ReferenceItem
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+Item <|-- BorrowableItem
+Item <|-- ReferenceItem
+Borrowable <|.. BorrowableItem
+BorrowableItem <|-- Book
+BorrowableItem <|-- DVD
 
-' TODO: add the arrows between all of your types.
+' --- People -------------------------------------------------------------
+abstract class User {
+  - name : String
+  + logIn(id : String, password : String) : boolean
+}
+
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  - loans : List<Borrowable>
+  + getLateFee() : double
+  + waiveLateFee() : void
+}
+
+class Librarian {
+  - staffId : String
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+User <|-- Member
+User <|-- Librarian
+
+' --- Hold and catalogue -------------------------------------------------
+class Hold {
+  - member : Member
+  - item : Borrowable
+  - placedOn : LocalDate
+}
+
+class Catalogue {
+  - items : Map<String, Item>
+  + addItem(item : Item) : void
+  + find(catalogueNumber : String) : Item
+}
+
+Catalogue o--> "*" Item
+BorrowableItem --> "0..1" Member : borrower
+BorrowableItem --> "*" Hold : holds
+Hold --> "1" Member
+Member --> "*" Borrowable : loans
+Librarian ..> Catalogue : adds items
+Librarian ..> Member : waives fee
 
 @enduml
